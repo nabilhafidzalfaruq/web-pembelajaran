@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Fisika SMA Kelas 12 — Listrik &amp; Magnet</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #dbeafe 0%, #eff6ff 40%, #f8fafc 100%);
+      min-height: 100vh;
+    }
+
+    .card-shadow {
+      box-shadow: 0 20px 45px -15px rgba(37, 99, 235, 0.14), 0 4px 14px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    .option-btn {
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .option-btn:not(:disabled):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.18);
+    }
+
+    .option-btn:not(:disabled):active {
+      transform: translateY(0);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .score-ring {
+      transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Decorative ambient blobs -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+    <div class="absolute -top-24 -right-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-sky-200/40 blur-3xl"></div>
+    <div class="absolute -bottom-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-indigo-200/40 blur-3xl"></div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex-1 flex flex-col justify-center">
+
+    <!-- ==================== SCREEN 1: START SCREEN ==================== -->
+    <section id="screen-start" class="bg-white/95 backdrop-blur-sm rounded-3xl card-shadow border border-blue-100/80 p-6 sm:p-10 animate-fade-up">
+      <div class="flex flex-col items-center text-center">
+        <!-- Physics Icon Badge -->
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/25 mb-5">
+          <svg class="w-9 h-9 sm:w-11 sm:h-11 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+        </div>
+
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-3">
+          <span>Fisika SMA Kelas 12</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+          <span>Kurikulum Merdeka</span>
+        </span>
+
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+          Kuis Interaktif Listrik &amp; Magnet
+        </h1>
+
+        <p class="mt-3 text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed">
+          Uji pemahamanmu mengenai Listrik Statis, Rangkaian Arus Searah, Medan Magnet, Gaya Lorentz, hingga Induksi Elektromagnetik dengan umpan balik langsung di setiap soal.
+        </p>
+      </div>
+
+      <!-- Topic Chips -->
+      <div class="mt-6 flex flex-wrap justify-center gap-2">
+        <span class="px-3 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-medium border border-sky-100">Listrik Statis</span>
+        <span class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-medium border border-indigo-100">Listrik Dinamis</span>
+        <span class="px-3 py-1 rounded-lg bg-cyan-50 text-cyan-700 text-xs font-medium border border-cyan-100">Medan Magnet</span>
+        <span class="px-3 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-medium border border-amber-100">Gaya Lorentz</span>
+        <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100">Induksi Elektromagnetik</span>
+      </div>
+
+      <!-- Form -->
+      <form id="start-form" class="mt-8 space-y-5" novalidate>
+        <div>
+          <label for="student-name" class="block text-sm font-bold text-slate-700 mb-2">
+            Nama Siswa
+          </label>
+          <input
+            type="text"
+            id="student-name"
+            name="studentName"
+            autocomplete="name"
+            placeholder="Ketik nama lengkap kamu di sini..."
+            class="w-full px-4 py-3.5 sm:py-4 text-base sm:text-lg rounded-2xl border-2 border-slate-200 bg-slate-50/70 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 outline-none transition font-medium text-slate-900 placeholder:text-slate-400"
+            required
+          />
+          <p id="name-error" class="hidden mt-2 text-sm font-medium text-rose-600 flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>Silakan masukkan Nama Siswa terlebih dahulu sebelum memulai kuis.</span>
+          </p>
+        </div>
+
+        <!-- Question Count Selector (5 or 10) -->
+        <div>
+          <span class="block text-sm font-bold text-slate-700 mb-2">Pilih Jumlah Soal</span>
+          <div class="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Jumlah Soal">
+            <button
+              type="button"
+              id="count-5-btn"
+              data-count="5"
+              class="count-btn py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-sm sm:text-base flex items-center justify-center gap-2 hover:border-blue-300 transition"
+            >
+              <span>5 Soal</span>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Cepat</span>
+            </button>
+            <button
+              type="button"
+              id="count-10-btn"
+              data-count="10"
+              class="count-btn py-3.5 px-4 rounded-2xl border-2 border-blue-600 bg-blue-50 text-blue-800 font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm transition"
+            >
+              <span>10 Soal</span>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-200/70 text-blue-800">Lengkap</span>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="start-btn"
+          class="w-full py-4 sm:py-4.5 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-blue-500/30 transition flex items-center justify-center gap-2.5 cursor-pointer"
+        >
+          <span>Mulai Kuis</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== SCREEN 2: QUIZ SCREEN ==================== -->
+    <section id="screen-quiz" class="hidden bg-white/95 backdrop-blur-sm rounded-3xl card-shadow border border-blue-100/80 p-5 sm:p-8 animate-fade-up">
+      <!-- Top Status Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0 text-sm" id="avatar-initial">
+            S
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs text-slate-500 font-medium leading-none">Peserta</p>
+            <p id="display-student-name" class="text-sm sm:text-base font-bold text-slate-800 truncate"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold">
+            Soal <span id="question-counter" class="text-blue-600">1/10</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold">
+            Skor: <span id="live-score">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4 w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full transition-all duration-300" style="width: 10%"></div>
+      </div>
+
+      <!-- Topic Badge & Question -->
+      <div class="mt-6">
+        <span id="question-topic" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 mb-3">
+          Listrik Statis
+        </span>
+        <h2 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
+          Memuat soal...
+        </h2>
+      </div>
+
+      <!-- Options List -->
+      <div id="options-container" class="mt-6 grid grid-cols-1 gap-3">
+        <!-- Buttons injected by JS -->
+      </div>
+
+      <!-- Immediate Feedback Banner -->
+      <div id="feedback-box" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border-2 animate-fade-up" role="status" aria-live="polite">
+        <div class="flex items-start gap-3">
+          <div id="feedback-icon" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5"></div>
+          <div class="flex-1 min-w-0">
+            <h3 id="feedback-title" class="text-base sm:text-lg font-extrabold"></h3>
+            <p id="feedback-explanation" class="mt-1.5 text-sm sm:text-base leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Question Button -->
+      <div id="next-action-wrap" class="hidden mt-6">
+        <button
+          type="button"
+          id="next-btn"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-blue-500/25 transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span id="next-btn-label">Soal Berikutnya</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: RESULT SCREEN ==================== -->
+    <section id="screen-result" class="hidden bg-white/95 backdrop-blur-sm rounded-3xl card-shadow border border-blue-100/80 p-6 sm:p-10 animate-fade-up">
+      <div class="text-center">
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-blue-50 text-blue-700 border border-blue-200 mb-3">
+          Hasil Kuis Listrik &amp; Magnet
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          Kerja Bagus, <span id="result-name" class="text-blue-600">Siswa</span>!
+        </h2>
+
+        <!-- Circular Score Gauge -->
+        <div class="mt-6 flex justify-center">
+          <div class="relative w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="10" />
+              <circle
+                id="score-ring-circle"
+                cx="60"
+                cy="60"
+                r="52"
+                fill="none"
+                stroke="#2563eb"
+                stroke-width="10"
+                stroke-linecap="round"
+                stroke-dasharray="326.73"
+                stroke-dashoffset="326.73"
+                class="score-ring"
+              />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Skor</span>
+              <span id="result-score" class="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-none mt-1">0</span>
+              <span class="text-xs font-semibold text-slate-500 mt-1">dari 100</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="mt-6 grid grid-cols-3 gap-3 max-w-md mx-auto">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
+            <p class="text-xs font-semibold text-slate-500">Total Soal</p>
+            <p id="stat-total" class="text-xl font-extrabold text-slate-800 mt-0.5">10</p>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-3">
+            <p class="text-xs font-semibold text-emerald-700">Benar</p>
+            <p id="stat-correct" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</p>
+          </div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-200/80 p-3">
+            <p class="text-xs font-semibold text-rose-700">Salah</p>
+            <p id="stat-wrong" class="text-xl font-extrabold text-rose-700 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <!-- Motivation Message -->
+        <div id="motivation-card" class="mt-6 rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-blue-50 to-cyan-50 border border-blue-200/80 text-left sm:text-center">
+          <p id="motivation-badge" class="text-xs font-extrabold uppercase tracking-wider text-blue-700 mb-1"></p>
+          <p id="motivation-text" class="text-sm sm:text-base font-medium text-slate-700 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Review Toggle -->
+      <div class="mt-6">
+        <button
+          type="button"
+          id="toggle-review-btn"
+          class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span id="toggle-review-label">Lihat Ringkasan Jawaban</span>
+          <svg id="toggle-review-chevron" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="review-list" class="hidden mt-3 space-y-2.5 max-h-72 overflow-y-auto pr-1">
+          <!-- Review items injected by JS -->
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          id="retry-btn"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-blue-500/25 transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Ulangi Kuis</span>
+        </button>
+        <button
+          type="button"
+          id="home-btn"
+          class="w-full py-4 px-6 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-slate-700 font-bold text-base sm:text-lg transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>Ganti Nama / Jumlah Soal</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full py-4 px-4 text-center">
+    <p class="text-xs sm:text-sm font-semibold text-slate-500">
+      Dikembangkan oleh nabil- Man 1
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Bank Soal Fisika SMA Kelas 12 — Listrik & Magnet (Kurikulum Merdeka)
+      const QUESTION_BANK = [
+        {
+          id: 1,
+          topic: 'Listrik Statis • Hukum Coulomb',
+          question: 'Dua buah muatan titik q₁ = +4 μC dan q₂ = +9 μC terpisah sejauh 3 cm di ruang hampa (k = 9 × 10⁹ N·m²/C²). Besar gaya Coulomb yang bekerja pada kedua muatan tersebut adalah...',
+          options: ['36 N', '180 N', '360 N', '720 N'],
+          correctIndex: 2,
+          explanation: 'Gunakan Hukum Coulomb: F = k · (q₁ · q₂) / r² = (9 × 10⁹) · (4 × 10⁻⁶ · 9 × 10⁻⁶) / (3 × 10⁻²)² = (9 × 10⁹ · 36 × 10⁻¹²) / (9 × 10⁻⁴) = 360 N.'
+        },
+        {
+          id: 2,
+          topic: 'Listrik Statis • Kapasitor',
+          question: 'Dua buah kapasitor C₁ = 6 μF dan C₂ = 3 μF dirangkai secara seri lalu dihubungkan ke sumber tegangan 12 V. Besar muatan total yang tersimpan pada rangkaian adalah...',
+          options: ['12 μC', '24 μC', '36 μC', '108 μC'],
+          correctIndex: 1,
+          explanation: 'Kapasitas pengganti seri: 1/Cs = 1/6 + 1/3 = 3/6 → Cs = 2 μF. Muatan total pada rangkaian seri adalah Q = Cs × V = 2 μF × 12 V = 24 μC.'
+        },
+        {
+          id: 3,
+          topic: 'Listrik Dinamis • Rangkaian DC',
+          question: 'Hambatan R₂ = 6 Ω dan R₃ = 6 Ω disusun paralel, kemudian diserikan dengan R₁ = 4 Ω. Jika rangkaian dihubungkan ke baterai 14 V (hambatan dalam diabaikan), kuat arus total yang mengalir adalah...',
+          options: ['2,0 A', '1,0 A', '3,5 A', '4,0 A'],
+          correctIndex: 0,
+          explanation: 'Hambatan paralel Rp = (6 × 6) / (6 + 6) = 3 Ω. Hambatan total Rtotal = R₁ + Rp = 4 + 3 = 7 Ω. Sesuai Hukum Ohm: I = V / Rtotal = 14 V / 7 Ω = 2,0 A.'
+        },
+        {
+          id: 4,
+          topic: 'Listrik Dinamis • Daya Listrik',
+          question: 'Sebuah pemanas listrik memiliki spesifikasi tertulis 440 W / 220 V. Jika pemanas tersebut dihubungkan pada sumber tegangan 110 V, daya listrik yang diserap menjadi...',
+          options: ['440 W', '330 W', '220 W', '110 W'],
+          correctIndex: 3,
+          explanation: 'Karena hambatan alat tetap, daya sebanding dengan kuadrat tegangan: P₂ = (V₂ / V₁)² × P₁ = (110 / 220)² × 440 W = (1/4) × 440 W = 110 W.'
+        },
+        {
+          id: 5,
+          topic: 'Medan Magnet • Kawat Lurus Berarus',
+          question: 'Sebuah kawat lurus sangat panjang dialiri arus listrik sebesar 10 A. Besar induksi magnetik di suatu titik yang berjarak 5 cm dari kawat tersebut adalah... (μ₀ = 4π × 10⁻⁷ Wb/A·m)',
+          options: ['2 × 10⁻⁵ T', '4 × 10⁻⁵ T', '8 × 10⁻⁵ T', '4 × 10⁻⁴ T'],
+          correctIndex: 1,
+          explanation: 'Induksi magnetik di sekitar kawat lurus panjang: B = (μ₀ · I) / (2π · a) = (4π × 10⁻⁷ × 10) / (2π × 5 × 10⁻²) = (2 × 10⁻⁶) / (5 × 10⁻²) = 4 × 10⁻⁵ T.'
+        },
+        {
+          id: 6,
+          topic: 'Medan Magnet • Solenoida',
+          question: 'Suatu solenoida sepanjang 20 cm terdiri atas 500 lilitan dan dialiri arus listrik sebesar 2 A. Besar induksi magnetik di pusat solenoida adalah... (μ₀ = 4π × 10⁻⁷ Wb/A·m)',
+          options: ['π × 10⁻³ T', '4π × 10⁻³ T', '2π × 10⁻³ T', '5π × 10⁻³ T'],
+          correctIndex: 2,
+          explanation: 'Induksi magnetik di pusat solenoida: B = (μ₀ · I · N) / L = (4π × 10⁻⁷ × 2 × 500) / 0,2 = (4π × 10⁻⁴) / 0,2 = 2π × 10⁻³ T.'
+        },
+        {
+          id: 7,
+          topic: 'Gaya Lorentz • Kawat Berarus',
+          question: 'Sepotong kawat lurus sepanjang 50 cm dialiri arus 4 A tegak lurus terhadap medan magnet homogen 0,5 T. Besar gaya Lorentz yang dialami kawat tersebut adalah...',
+          options: ['1,0 N', '0,5 N', '2,0 N', '4,0 N'],
+          correctIndex: 0,
+          explanation: 'Gaya Lorentz pada kawat lurus berarus: F = B · I · L · sin 90° = 0,5 T × 4 A × 0,5 m × 1 = 1,0 N.'
+        },
+        {
+          id: 8,
+          topic: 'Gaya Lorentz • Kaidah Tangan Kanan',
+          question: 'Sebuah proton (muatan positif) bergerak ke kanan (sumbu +X) memasuki medan magnet homogen yang arahnya masuk bidang gambar (sumbu -Z). Arah gaya Lorentz yang dialami proton adalah...',
+          options: [
+            'Ke bawah (sumbu -Y)',
+            'Keluar bidang gambar (sumbu +Z)',
+            'Berlawanan arah gerak (sumbu -X)',
+            'Ke atas (sumbu +Y)'
+          ],
+          correctIndex: 3,
+          explanation: 'Dengan kaidah tangan kanan untuk muatan positif: ibu jari ke kanan (arah v), keempat jari masuk bidang (arah B), maka dorongan telapak tangan mengarah ke atas (sumbu +Y).'
+        },
+        {
+          id: 9,
+          topic: 'Induksi Elektromagnetik • Hukum Faraday',
+          question: 'Sebuah kumparan terdiri atas 200 lilitan mengalami perubahan fluks magnetik dari 0,06 Wb menjadi 0,02 Wb dalam selang waktu 0,4 sekon. Besar GGL induksi yang timbul adalah...',
+          options: ['10 V', '40 V', '20 V', '80 V'],
+          correctIndex: 2,
+          explanation: 'Sesuai Hukum Faraday: |ε| = N · |ΔΦ / Δt| = 200 × |(0,02 - 0,06) / 0,4| = 200 × (0,04 / 0,4) = 200 × 0,1 = 20 V.'
+        },
+        {
+          id: 10,
+          topic: 'Induksi Elektromagnetik • Transformator',
+          question: 'Sebuah transformator ideal memiliki 1.000 lilitan primer dan 200 lilitan sekunder. Jika kumparan primer dihubungkan ke sumber AC 220 V, tegangan keluaran pada kumparan sekunder adalah...',
+          options: ['22 V', '44 V', '110 V', '1.100 V'],
+          correctIndex: 1,
+          explanation: 'Pada transformator ideal berlaku Vs / Vp = Ns / Np, sehingga Vs = (200 / 1.000) × 220 V = 0,2 × 220 V = 44 V.'
+        }
+      ];
+
+      const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+      // App State
+      const state = {
+        studentName: '',
+        selectedCount: 10,
+        activeQuestions: [],
+        currentIndex: 0,
+        correctCount: 0,
+        answered: false,
+        history: []
+      };
+
+      // DOM Elements
+      const screenStart = document.getElementById('screen-start');
+      const screenQuiz = document.getElementById('screen-quiz');
+      const screenResult = document.getElementById('screen-result');
+
+      const startForm = document.getElementById('start-form');
+      const studentNameInput = document.getElementById('student-name');
+      const nameError = document.getElementById('name-error');
+      const countButtons = document.querySelectorAll('.count-btn');
+
+      const avatarInitial = document.getElementById('avatar-initial');
+      const displayStudentName = document.getElementById('display-student-name');
+      const questionCounter = document.getElementById('question-counter');
+      const liveScore = document.getElementById('live-score');
+      const progressBar = document.getElementById('progress-bar');
+      const questionTopic = document.getElementById('question-topic');
+      const questionText = document.getElementById('question-text');
+      const optionsContainer = document.getElementById('options-container');
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackExplanation = document.getElementById('feedback-explanation');
+      const nextActionWrap = document.getElementById('next-action-wrap');
+      const nextBtn = document.getElementById('next-btn');
+      const nextBtnLabel = document.getElementById('next-btn-label');
+
+      const resultName = document.getElementById('result-name');
+      const resultScore = document.getElementById('result-score');
+      const scoreRingCircle = document.getElementById('score-ring-circle');
+      const statTotal = document.getElementById('stat-total');
+      const statCorrect = document.getElementById('stat-correct');
+      const statWrong = document.getElementById('stat-wrong');
+      const motivationBadge = document.getElementById('motivation-badge');
+      const motivationText = document.getElementById('motivation-text');
+      const toggleReviewBtn = document.getElementById('toggle-review-btn');
+      const toggleReviewLabel = document.getElementById('toggle-review-label');
+      const toggleReviewChevron = document.getElementById('toggle-review-chevron');
+      const reviewList = document.getElementById('review-list');
+      const retryBtn = document.getElementById('retry-btn');
+      const homeBtn = document.getElementById('home-btn');
+
+      function showScreen(target) {
+        screenStart.classList.add('hidden');
+        screenQuiz.classList.add('hidden');
+        screenResult.classList.add('hidden');
+        target.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateCountSelection(count) {
+        state.selectedCount = count;
+        countButtons.forEach(function (btn) {
+          const btnCount = Number(btn.getAttribute('data-count'));
+          const badge = btn.querySelector('span:last-child');
+          if (btnCount === count) {
+            btn.className = 'count-btn py-3.5 px-4 rounded-2xl border-2 border-blue-600 bg-blue-50 text-blue-800 font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-sm transition cursor-pointer';
+            if (badge) badge.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-blue-200/70 text-blue-800';
+          } else {
+            btn.className = 'count-btn py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-sm sm:text-base flex items-center justify-center gap-2 hover:border-blue-300 transition cursor-pointer';
+            if (badge) badge.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+          }
+        });
+      }
+
+      function buildQuestionSet(count) {
+        if (count === 5) {
+          // 1 representative question from each of the 5 subtopics
+          return [QUESTION_BANK[0], QUESTION_BANK[2], QUESTION_BANK[4], QUESTION_BANK[6], QUESTION_BANK[8]];
+        }
+        return QUESTION_BANK.slice();
+      }
+
+      function startQuiz() {
+        state.activeQuestions = buildQuestionSet(state.selectedCount);
+        state.currentIndex = 0;
+        state.correctCount = 0;
+        state.answered = false;
+        state.history = [];
+
+        displayStudentName.textContent = state.studentName;
+        avatarInitial.textContent = state.studentName.trim().charAt(0).toUpperCase() || 'S';
+
+        showScreen(screenQuiz);
+        renderQuestion();
+      }
+
+      function computeCurrentScore() {
+        if (state.activeQuestions.length === 0) return 0;
+        return Math.round((state.correctCount / state.activeQuestions.length) * 100);
+      }
+
+      function renderQuestion() {
+        const q = state.activeQuestions[state.currentIndex];
+        const total = state.activeQuestions.length;
+        state.answered = false;
+
+        questionCounter.textContent = (state.currentIndex + 1) + '/' + total;
+        liveScore.textContent = String(computeCurrentScore());
+        progressBar.style.width = (((state.currentIndex + 1) / total) * 100) + '%';
+
+        questionTopic.textContent = q.topic;
+        questionText.textContent = (state.currentIndex + 1) + '. ' + q.question;
+
+        // Hide feedback & next button
+        feedbackBox.classList.add('hidden');
+        nextActionWrap.classList.add('hidden');
+
+        // Build option buttons
+        optionsContainer.innerHTML = '';
+        q.options.forEach(function (optText, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-index', String(idx));
+          btn.className = 'option-btn w-full text-left px-4 sm:px-5 py-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 flex items-center gap-3.5 sm:gap-4 cursor-pointer';
+
+          const badge = document.createElement('span');
+          badge.className = 'option-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm sm:text-base flex items-center justify-center shrink-0 transition-colors';
+          badge.textContent = OPTION_LETTERS[idx];
+
+          const label = document.createElement('span');
+          label.className = 'text-sm sm:text-base font-semibold text-slate-800 leading-snug flex-1';
+          label.textContent = optText;
+
+          const statusMark = document.createElement('span');
+          statusMark.className = 'status-mark shrink-0 hidden';
+
+          btn.appendChild(badge);
+          btn.appendChild(label);
+          btn.appendChild(statusMark);
+
+          btn.addEventListener('click', function () {
+            handleAnswer(idx);
+          });
+
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedIndex) {
+        if (state.answered) return;
+        state.answered = true;
+
+        const q = state.activeQuestions[state.currentIndex];
+        const isCorrect = selectedIndex === q.correctIndex;
+
+        if (isCorrect) {
+          state.correctCount += 1;
+        }
+
+        state.history.push({
+          question: q.question,
+          topic: q.topic,
+          selectedIndex: selectedIndex,
+          selectedText: q.options[selectedIndex],
+          correctIndex: q.correctIndex,
+          correctText: q.options[q.correctIndex],
+          isCorrect: isCorrect,
+          explanation: q.explanation
+        });
+
+        liveScore.textContent = String(computeCurrentScore());
+
+        // Style all option buttons
+        const buttons = optionsContainer.querySelectorAll('button');
+        buttons.forEach(function (btn, idx) {
+          btn.disabled = true;
+          btn.classList.remove('cursor-pointer', 'hover:border-blue-400', 'hover:bg-blue-50/40');
+          btn.classList.add('cursor-default');
+
+          const badge = btn.querySelector('.option-badge');
+          const statusMark = btn.querySelector('.status-mark');
+
+          if (idx === q.correctIndex) {
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-emerald-500', 'bg-emerald-50');
+            if (badge) {
+              badge.classList.remove('bg-slate-100', 'text-slate-700');
+              badge.classList.add('bg-emerald-600', 'text-white');
+            }
+            if (statusMark) {
+              statusMark.classList.remove('hidden');
+              statusMark.innerHTML = '<svg class="w-6 h-6 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+            }
+          } else if (idx === selectedIndex && !isCorrect) {
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-rose-500', 'bg-rose-50');
+            if (badge) {
+              badge.classList.remove('bg-slate-100', 'text-slate-700');
+              badge.classList.add('bg-rose-600', 'text-white');
+            }
+            if (statusMark) {
+              statusMark.classList.remove('hidden');
+              statusMark.innerHTML = '<svg class="w-6 h-6 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+            }
+          } else {
+            btn.classList.add('opacity-60');
+          }
+        });
+
+        // Show feedback banner
+        feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-900', 'bg-rose-50', 'border-rose-400', 'text-rose-900');
+        if (isCorrect) {
+          feedbackBox.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+          feedbackIcon.className = 'w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5';
+          feedbackIcon.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+          feedbackTitle.textContent = 'Jawaban Benar!';
+          feedbackExplanation.textContent = q.explanation;
+        } else {
+          feedbackBox.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+          feedbackIcon.className = 'w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 mt-0.5';
+          feedbackIcon.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+          feedbackTitle.textContent = 'Jawaban Belum Tepat — Kunci: ' + OPTION_LETTERS[q.correctIndex] + ' (' + q.options[q.correctIndex] + ')';
+          feedbackExplanation.textContent = q.explanation;
+        }
+
+        // Next button label
+        const isLast = state.currentIndex === state.activeQuestions.length - 1;
+        nextBtnLabel.textContent = isLast ? 'Lihat Hasil Kuis' : 'Soal Berikutnya';
+        nextActionWrap.classList.remove('hidden');
+      }
+
+      function showResults() {
+        const total = state.activeQuestions.length;
+        const score = computeCurrentScore();
+        const wrong = total - state.correctCount;
+
+        resultName.textContent = state.studentName;
+        resultScore.textContent = String(score);
+        statTotal.textContent = String(total);
+        statCorrect.textContent = String(state.correctCount);
+        statWrong.textContent = String(wrong);
+
+        // Motivation message & ring color
+        let badgeText = '';
+        let msgText = '';
+        let ringColor = '#2563eb';
+
+        if (score >= 90) {
+          badgeText = 'Predikat: Istimewa';
+          msgText = 'Luar biasa! Pemahamanmu pada konsep Listrik dan Magnet sudah sangat kuat. Pertahankan ketelitian dan semangat belajarmu!';
+          ringColor = '#10b981';
+        } else if (score >= 75) {
+          badgeText = 'Predikat: Sangat Baik';
+          msgText = 'Hasil yang sangat bagus! Kamu sudah menguasai sebagian besar konsep Listrik dan Magnet. Sedikit latihan lagi dan nilaimu pasti sempurna.';
+          ringColor = '#2563eb';
+        } else if (score >= 60) {
+          badgeText = 'Predikat: Cukup Baik';
+          msgText = 'Usaha yang bagus! Coba ulas kembali penjelasan soal yang masih keliru agar pemahaman rumus dan arah medannya semakin mantap.';
+          ringColor = '#f59e0b';
+        } else {
+          badgeText = 'Predikat: Perlu Latihan Lagi';
+          msgText = 'Tetap semangat! Belajar fisika memang butuh latihan bertahap. Baca kembali ringkasan jawaban di bawah, lalu coba ulangi kuisnya ya!';
+          ringColor = '#ef4444';
+        }
+
+        motivationBadge.textContent = badgeText;
+        motivationText.textContent = msgText;
+
+        // Build review list
+        reviewList.innerHTML = '';
+        reviewList.classList.add('hidden');
+        toggleReviewLabel.textContent = 'Lihat Ringkasan Jawaban';
+        toggleReviewChevron.style.transform = 'rotate(0deg)';
+
+        state.history.forEach(function (item, idx) {
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl p-3.5 border text-left ' + (item.isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200');
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between gap-2 mb-1';
+
+          const num = document.createElement('span');
+          num.className = 'text-xs font-bold text-slate-600';
+          num.textContent = 'Soal ' + (idx + 1) + ' • ' + item.topic;
+
+          const pill = document.createElement('span');
+          pill.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full ' + (item.isCorrect ? 'bg-emerald-200/80 text-emerald-800' : 'bg-rose-200/80 text-rose-800');
+          pill.textContent = item.isCorrect ? 'Benar' : 'Salah';
+
+          header.appendChild(num);
+          header.appendChild(pill);
+
+          const ansLine = document.createElement('p');
+          ansLine.className = 'text-xs sm:text-sm font-semibold text-slate-800';
+          ansLine.textContent = 'Jawabanmu: ' + OPTION_LETTERS[item.selectedIndex] + '. ' + item.selectedText + (item.isCorrect ? '' : '  |  Benar: ' + OPTION_LETTERS[item.correctIndex] + '. ' + item.correctText);
+
+          card.appendChild(header);
+          card.appendChild(ansLine);
+          reviewList.appendChild(card);
+        });
+
+        showScreen(screenResult);
+
+        // Animate score ring
+        const circumference = 2 * Math.PI * 52;
+        scoreRingCircle.style.stroke = ringColor;
+        scoreRingCircle.style.strokeDashoffset = String(circumference);
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            const offset = circumference * (1 - score / 100);
+            scoreRingCircle.style.strokeDashoffset = String(offset);
+          });
+        });
+
+        // Celebratory confetti for good scores
+        if (score >= 70 && typeof window.confetti === 'function') {
+          try {
+            window.confetti({
+              particleCount: 75,
+              spread: 65,
+              origin: { y: 0.6 }
+            });
+          } catch (e) {
+            // Ignore confetti errors
+          }
+        }
+      }
+
+      // Event Listeners
+      countButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          updateCountSelection(Number(btn.getAttribute('data-count')));
+        });
+      });
+
+      studentNameInput.addEventListener('input', function () {
+        if (studentNameInput.value.trim().length > 0) {
+          nameError.classList.add('hidden');
+          studentNameInput.classList.remove('border-rose-400');
+        }
+      });
+
+      startForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const trimmed = studentNameInput.value.trim();
+        if (!trimmed) {
+          nameError.classList.remove('hidden');
+          studentNameInput.classList.add('border-rose-400');
+          studentNameInput.focus();
+          return;
+        }
+        state.studentName = trimmed;
+        startQuiz();
+      });
+
+      nextBtn.addEventListener('click', function () {
+        if (state.currentIndex < state.activeQuestions.length - 1) {
+          state.currentIndex += 1;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      });
+
+      toggleReviewBtn.addEventListener('click', function () {
+        const isHidden = reviewList.classList.contains('hidden');
+        if (isHidden) {
+          reviewList.classList.remove('hidden');
+          toggleReviewLabel.textContent = 'Sembunyikan Ringkasan Jawaban';
+          toggleReviewChevron.style.transform = 'rotate(180deg)';
+        } else {
+          reviewList.classList.add('hidden');
+          toggleReviewLabel.textContent = 'Lihat Ringkasan Jawaban';
+          toggleReviewChevron.style.transform = 'rotate(0deg)';
+        }
+      });
+
+      retryBtn.addEventListener('click', function () {
+        startQuiz();
+      });
+
+      homeBtn.addEventListener('click', function () {
+        studentNameInput.value = state.studentName;
+        showScreen(screenStart);
+      });
+
+      // Keyboard shortcuts on quiz screen (A-D / 1-4 to pick option, Enter to continue)
+      document.addEventListener('keydown', function (e) {
+        if (screenQuiz.classList.contains('hidden')) return;
+        if (!state.answered) {
+          const key = e.key.toUpperCase();
+          const map = { 'A': 0, 'B': 1, 'C': 2, 'D': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+          if (Object.prototype.hasOwnProperty.call(map, key)) {
+            handleAnswer(map[key]);
+          }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          nextBtn.click();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
